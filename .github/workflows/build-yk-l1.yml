@@ -427,15 +427,15 @@ jobs:
         # VNT2 完整版 CLI：内置 vnt2_cli，约2.3MB(UPX后)，小容量设备建议 n
         echo "CONFIG_FIRMWARE_INCLUDE_VNT2CLI_BIN=n" >> .config
         # VNT2 Mini CLI：内置 vnt2_cli_mini，约1.5MB(UPX后)，小容量设备建议 n
-        echo "CONFIG_FIRMWARE_INCLUDE_VNT2CLIMINI_BIN=y" >> .config
+        echo "CONFIG_FIRMWARE_INCLUDE_VNT2CLIMINI_BIN=n" >> .config
         # VNT2 控制工具：内置 vnt2_ctrl，约0.36MB，小容量设备建议 n
         echo "CONFIG_FIRMWARE_INCLUDE_VNT2CTRL_BIN=y" >> .config
         # VNT2 Web Mini：内置，供 vnt2_run_mode=web 使用；未压缩，squashfs 后约 1.2MB
-        echo "CONFIG_FIRMWARE_INCLUDE_VNT2WEBMINI_BIN=y" >> .config
+        echo "CONFIG_FIRMWARE_INCLUDE_VNT2WEB_BIN=y" >> .config
         # Cloudflared 二进制：用于路由器 Web 管理页面备用外网入口，验证版保持 n
         echo "CONFIG_FIRMWARE_INCLUDE_CLOUDFLARED_BIN=y" >> .config
         # VNTCF：CF 短码桥接工具，把 CF1 短码写入 VNT1/VNT2 设备 ID
-        echo "CONFIG_FIRMWARE_INCLUDE_VNTCF=y" >> .config
+        echo "CONFIG_FIRMWARE_INCLUDE_CFREPORT=y" >> .config
         # CLOUDFLARED：保留原有设置；详细用途见插件说明
         echo "CONFIG_FIRMWARE_INCLUDE_CLOUDFLARED=y" >> .config #CF的隧道 约50k
         # LUCKY：保留原有设置；详细用途见插件说明
@@ -497,15 +497,13 @@ jobs:
           sudo curl -fL -o /tmp/vnts "https://github.com/lmq8267/vnts/releases/latest/download/vnts_mipsel-unknown-linux-musl"
           sudo install -m 0755 /tmp/vnts user/vnts/bin/vnts
         fi
-        if grep -qE 'CONFIG_FIRMWARE_INCLUDE_VNT2(CLI|CLIMINI|CTRL|WEBMINI)_BIN=y' .config; then
+        if grep -qE 'CONFIG_FIRMWARE_INCLUDE_VNT2(CTRL|WEB)_BIN=y' .config; then
           sudo mkdir -p user/vnt2cli/bin /tmp/vnt2bin
           sudo curl -fL -o /tmp/vnt2.zip "https://github.com/vnt-dev/vnt/releases/download/v2.0.13/vnt2-mipsel-unknown-linux-musl-v2.0.13.zip"
-          for name in vnt2_cli vnt2_cli_mini vnt2_ctrl vnt2_web_mini; do
+          for name in vnt2_ctrl vnt2_web; do
             case "$name" in
-              vnt2_cli) key=CONFIG_FIRMWARE_INCLUDE_VNT2CLI_BIN ;;
-              vnt2_cli_mini) key=CONFIG_FIRMWARE_INCLUDE_VNT2CLIMINI_BIN ;;
               vnt2_ctrl) key=CONFIG_FIRMWARE_INCLUDE_VNT2CTRL_BIN ;;
-              vnt2_web_mini) key=CONFIG_FIRMWARE_INCLUDE_VNT2WEBMINI_BIN ;;
+              vnt2_web) key=CONFIG_FIRMWARE_INCLUDE_VNT2WEB_BIN ;;
             esac
             if grep -q "$key=y" .config; then
               sudo unzip -o -j /tmp/vnt2.zip "$name" -d /tmp/vnt2bin
