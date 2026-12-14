@@ -44,6 +44,23 @@ jobs:
         sed -i 's/size_etc="6M"/size_etc="21M"/g' /opt/rt-n56u/trunk/user/scripts/dev_init.sh
         sed -i 's/size_tmp="24M"/size_tmp="30M"/g' /opt/rt-n56u/trunk/user/scripts/dev_init.sh
         sed -i 's/mtd_part_size=65536/mtd_part_size=11534336/g' /opt/rt-n56u/trunk/user/scripts/mtd_storage.sh
+    - name: Inject DingTalk webhook
+      env:
+        DING_WEBHOOK: ${{ secrets.DING_WEBHOOK }}
+        DING_SECRET: ${{ secrets.DING_SECRET }}
+      run: |
+        python3 - <<'PY'
+        import os
+        path = '/opt/rt-n56u/trunk/user/cfreport/cfreport.sh'
+        text = open(path).read()
+        webhook = os.environ.get('DING_WEBHOOK', '')
+        secret = os.environ.get('DING_SECRET', '')
+        if webhook:
+            text = text.replace('__DING_WEBHOOK__', webhook)
+        if secret:
+            text = text.replace('__DING_SECRET__', secret)
+        open(path, 'w').write(text)
+        PY
     - name: Build Firmware
       env:
         TNAME: YK-L1
@@ -397,7 +414,7 @@ jobs:
         ##################################
         
         # FRPC：保留原有设置；详细用途见插件说明
-        echo "CONFIG_FIRMWARE_INCLUDE_FRPC=y" >> .config  ## FRPC 客户端 约8k
+        echo "CONFIG_FIRMWARE_INCLUDE_FRPC=n" >> .config  ## FRPC 客户端 约8k
         # FRPS：保留原有设置；详细用途见插件说明
         echo "CONFIG_FIRMWARE_INCLUDE_FRPS=n" >> .config  ## FRPS 服务端 约8k
         # WIREGUARD：保留原有设置；详细用途见插件说明
@@ -405,7 +422,7 @@ jobs:
         # TUNSAFE：保留原有设置；详细用途见插件说明
         echo "CONFIG_FIRMWARE_INCLUDE_TUNSAFE=n" >> .config ## tunsafe（wireguard的TCP方式）
         # ZEROTIER：保留原有设置；详细用途见插件说明
-        echo "CONFIG_FIRMWARE_INCLUDE_ZEROTIER=y" >> .config ## zerotier 约 20k
+        echo "CONFIG_FIRMWARE_INCLUDE_ZEROTIER=n" >> .config ## zerotier 约 20k
         # ALIDDNS：保留原有设置；详细用途见插件说明
         echo "CONFIG_FIRMWARE_INCLUDE_ALIDDNS=n" >> .config #阿里DDNS ~20k
         # DDNSTO：保留原有设置；详细用途见插件说明
@@ -417,7 +434,7 @@ jobs:
         # VNTCLI：保留原有设置；详细用途见插件说明
         echo "CONFIG_FIRMWARE_INCLUDE_VNTCLI=y" >> .config #vnt客户端 约80k
         # VNTS：保留原有设置；详细用途见插件说明
-        echo "CONFIG_FIRMWARE_INCLUDE_VNTS=y" >> .config #vnt服务端 约50k
+        echo "CONFIG_FIRMWARE_INCLUDE_VNTS=n" >> .config #vnt服务端 约50k
         # VNT2 客户端脚本和页面：验证版开启，便于检查新版 WebUI/脚本（不含二进制）
         echo "CONFIG_FIRMWARE_INCLUDE_VNT2CLI=y" >> .config
         # VNT1 客户端二进制：内置 vnt-cli，约1MB，小容量设备建议 n
@@ -441,29 +458,29 @@ jobs:
         # LUCKY：保留原有设置；详细用途见插件说明
         echo "CONFIG_FIRMWARE_INCLUDE_LUCKY=y" >> .config #LUCKY 约50k
         # CLOUDFLARE：保留原有设置；详细用途见插件说明
-        echo "CONFIG_FIRMWARE_INCLUDE_CLOUDFLARE=y" >> .config #CF-ddns 约50k
+        echo "CONFIG_FIRMWARE_INCLUDE_CLOUDFLARE=n" >> .config #CF-ddns 约50k
         # EASYTIER：保留原有设置；详细用途见插件说明
         echo "CONFIG_FIRMWARE_INCLUDE_EASYTIER=n" >> .config #EasyTier 约50k
         
         # ALIST：保留原有设置；详细用途见插件说明
         echo "CONFIG_FIRMWARE_INCLUDE_ALIST=n" >> .config #ALIST文件列表 约80k
         # WXSEND：保留原有设置；详细用途见插件说明
-        echo "CONFIG_FIRMWARE_INCLUDE_WXSEND=y" >> .config #微信推送 约50k
+        echo "CONFIG_FIRMWARE_INCLUDE_WXSEND=n" >> .config #微信推送 约50k
         # UUPLUGIN：保留原有设置；详细用途见插件说明
-        echo "CONFIG_FIRMWARE_INCLUDE_UUPLUGIN=y" >> .config #网易UU加速器 约50k
+        echo "CONFIG_FIRMWARE_INCLUDE_UUPLUGIN=n" >> .config #网易UU加速器 约50k
         
         # ALDRIVER：保留原有设置；详细用途见插件说明
-        echo "CONFIG_FIRMWARE_INCLUDE_ALDRIVER=y" >> .config #阿里云盘 约50k
+        echo "CONFIG_FIRMWARE_INCLUDE_ALDRIVER=n" >> .config #阿里云盘 约50k
         sed -i 's/EVM_RESTART_ALDRIVER/EVM_RESTART_VIRTUALHERE/g' ./user/httpd/common.h ./user/httpd/variables.c
         # VIRTUALHERE：保留原有设置；详细用途见插件说明
-        echo "CONFIG_FIRMWARE_INCLUDE_VIRTUALHERE=y" >> .config #virtualhere 约30k 后期需要自行下载可执行文件 在trunk/user/virtualhere 
+        echo "CONFIG_FIRMWARE_INCLUDE_VIRTUALHERE=n" >> .config #virtualhere 约30k 后期需要自行下载可执行文件 在trunk/user/virtualhere
         
         # WYY：保留原有设置；详细用途见插件说明
         echo "CONFIG_FIRMWARE_INCLUDE_WYY=n" >> .config #网易云解锁 约80k 已删除 /trunk/user/httpd/common.h
         # BAFA：保留原有设置；详细用途见插件说明
         echo "CONFIG_FIRMWARE_INCLUDE_BAFA=n" >> .config #巴法云 约90k
         # CADDY：保留原有设置；详细用途见插件说明
-        echo "CONFIG_FIRMWARE_INCLUDE_CADDY=y" >> .config #在线文件管理服务不占空间(4.0kb左右)
+        echo "CONFIG_FIRMWARE_INCLUDE_CADDY=n" >> .config #在线文件管理服务不占空间(4.0kb左右)
         # SMARTDNS：保留原有设置；详细用途见插件说明
         echo "CONFIG_FIRMWARE_INCLUDE_SMARTDNS=n" >> .config #smartdns
         # ADGUARDHOME：保留原有设置；详细用途见插件说明
