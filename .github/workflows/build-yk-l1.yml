@@ -434,13 +434,13 @@ jobs:
         # VNTCLI：保留原有设置；详细用途见插件说明
         echo "CONFIG_FIRMWARE_INCLUDE_VNTCLI=y" >> .config #vnt客户端 约80k
         # VNTS：保留原有设置；详细用途见插件说明
-        echo "CONFIG_FIRMWARE_INCLUDE_VNTS=n" >> .config #vnt服务端 约50k
+        echo "CONFIG_FIRMWARE_INCLUDE_VNTS=y" >> .config #vnt服务端 约50k
         # VNT2 客户端脚本和页面：验证版开启，便于检查新版 WebUI/脚本（不含二进制）
         echo "CONFIG_FIRMWARE_INCLUDE_VNT2CLI=y" >> .config
         # VNT1 客户端二进制：内置 vnt-cli，约1MB，小容量设备建议 n
         echo "CONFIG_FIRMWARE_INCLUDE_VNTCLI_BIN=y" >> .config
         # VNT1 服务端二进制：内置 vnts，约2.4MB，小容量设备建议 n
-        echo "CONFIG_FIRMWARE_INCLUDE_VNTS_BIN=n" >> .config
+        echo "CONFIG_FIRMWARE_INCLUDE_VNTS_BIN=y" >> .config
         # VNT2 完整版 CLI：内置 vnt2_cli，约2.3MB(UPX后)，小容量设备建议 n
         echo "CONFIG_FIRMWARE_INCLUDE_VNT2CLI_BIN=n" >> .config
         # VNT2 Mini CLI：内置 vnt2_cli_mini，约1.5MB(UPX后)，小容量设备建议 n
@@ -473,7 +473,7 @@ jobs:
         echo "CONFIG_FIRMWARE_INCLUDE_ALDRIVER=n" >> .config #阿里云盘 约50k
         sed -i 's/EVM_RESTART_ALDRIVER/EVM_RESTART_VIRTUALHERE/g' ./user/httpd/common.h ./user/httpd/variables.c
         # VIRTUALHERE：保留原有设置；详细用途见插件说明
-        echo "CONFIG_FIRMWARE_INCLUDE_VIRTUALHERE=n" >> .config #virtualhere 约30k 后期需要自行下载可执行文件 在trunk/user/virtualhere
+        echo "CONFIG_FIRMWARE_INCLUDE_VIRTUALHERE=y" >> .config #virtualhere 约30k 后期需要自行下载可执行文件 在trunk/user/virtualhere
         
         # WYY：保留原有设置；详细用途见插件说明
         echo "CONFIG_FIRMWARE_INCLUDE_WYY=n" >> .config #网易云解锁 约80k 已删除 /trunk/user/httpd/common.h
