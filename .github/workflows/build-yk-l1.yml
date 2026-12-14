@@ -428,9 +428,9 @@ jobs:
         echo "CONFIG_FIRMWARE_INCLUDE_VNT2CLI_BIN=n" >> .config
         # VNT2 Mini CLI：内置 vnt2_cli_mini，约1.5MB(UPX后)，小容量设备建议 n
         echo "CONFIG_FIRMWARE_INCLUDE_VNT2CLIMINI_BIN=n" >> .config
-        # VNT2 控制工具：内置 vnt2_ctrl，约0.36MB，小容量设备建议 n
-        echo "CONFIG_FIRMWARE_INCLUDE_VNT2CTRL_BIN=y" >> .config
-        # VNT2 Web Mini：内置，供 vnt2_run_mode=web 使用；未压缩，squashfs 后约 1.2MB
+        # VNT2 只运行 WEB：不内置 vnt2_ctrl/CLI
+        echo "CONFIG_FIRMWARE_INCLUDE_VNT2CTRL_BIN=n" >> .config
+        # VNT2 Web 完整版：内置，供 WEB 模式使用；未压缩
         echo "CONFIG_FIRMWARE_INCLUDE_VNT2WEB_BIN=y" >> .config
         # Cloudflared 二进制：用于路由器 Web 管理页面备用外网入口，验证版保持 n
         echo "CONFIG_FIRMWARE_INCLUDE_CLOUDFLARED_BIN=y" >> .config
@@ -497,20 +497,12 @@ jobs:
           sudo curl -fL -o /tmp/vnts "https://github.com/lmq8267/vnts/releases/latest/download/vnts_mipsel-unknown-linux-musl"
           sudo install -m 0755 /tmp/vnts user/vnts/bin/vnts
         fi
-        if grep -qE 'CONFIG_FIRMWARE_INCLUDE_VNT2(CTRL|WEB)_BIN=y' .config; then
+        if grep -q 'CONFIG_FIRMWARE_INCLUDE_VNT2WEB_BIN=y' .config; then
           sudo mkdir -p user/vnt2cli/bin /tmp/vnt2bin
           sudo curl -fL -o /tmp/vnt2.zip "https://github.com/vnt-dev/vnt/releases/download/v2.0.13/vnt2-mipsel-unknown-linux-musl-v2.0.13.zip"
-          for name in vnt2_ctrl vnt2_web; do
-            case "$name" in
-              vnt2_ctrl) key=CONFIG_FIRMWARE_INCLUDE_VNT2CTRL_BIN ;;
-              vnt2_web) key=CONFIG_FIRMWARE_INCLUDE_VNT2WEB_BIN ;;
-            esac
-            if grep -q "$key=y" .config; then
-              sudo unzip -o -j /tmp/vnt2.zip "$name" -d /tmp/vnt2bin
-              # mipsel vnt2 二进制不要 UPX：实测 UPX 版连 --version 都挂起；未压缩版 squashfs 后更小
-              sudo install -m 0755 "/tmp/vnt2bin/$name" "user/vnt2cli/bin/$name"
-            fi
-          done
+          sudo unzip -o -j /tmp/vnt2.zip vnt2_web -d /tmp/vnt2bin
+          # mipsel vnt2 二进制不要 UPX：实测 UPX 版连 --version 都挂起；未压缩版 squashfs 后更小
+          sudo install -m 0755 /tmp/vnt2bin/vnt2_web user/vnt2cli/bin/vnt2_web
         fi
         if grep -q 'CONFIG_FIRMWARE_INCLUDE_CLOUDFLARED_BIN=y' .config; then
           test -f user/cloudflared/bin/cloudflared || { echo "cloudflared 二进制缺失: user/cloudflared/bin/cloudflared"; exit 1; }
