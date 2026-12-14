@@ -238,11 +238,12 @@ jobs:
         # VNT2 完整版 CLI：内置 vnt2_cli，约2.3MB(UPX后)，小容量设备建议 n
         echo "CONFIG_FIRMWARE_INCLUDE_VNT2CLI_BIN=n" >> .config
         # VNT2 Mini CLI：内置 vnt2_cli_mini，约1.5MB(UPX后)，小容量设备建议 n
-        echo "CONFIG_FIRMWARE_INCLUDE_VNT2CLIMINI_BIN=y" >> .config
+        echo "CONFIG_FIRMWARE_INCLUDE_VNT2CLIMINI_BIN=n" >> .config
         # VNT2 控制工具：内置 vnt2_ctrl，约0.36MB，小容量设备建议 n
         echo "CONFIG_FIRMWARE_INCLUDE_VNT2CTRL_BIN=y" >> .config
         # VNT2 Web Mini：内置 vnt2_web_mini，约2MB(UPX后)，只内置 mini，不内置 full
-        echo "CONFIG_FIRMWARE_INCLUDE_VNT2WEBMINI_BIN=y" >> .config
+        echo "CONFIG_FIRMWARE_INCLUDE_VNT2WEB_BIN=y" >> .config
+        echo "CONFIG_FIRMWARE_INCLUDE_VNT2WEBMINI_BIN=n" >> .config
         # WireGuard：VPN 功能，默认关闭
         echo "CONFIG_FIRMWARE_INCLUDE_WIREGUARD=n" >> .config
         # TUNSAFE：WireGuard TCP 封装，默认关闭
@@ -433,14 +434,15 @@ jobs:
           sudo install -m 0755 /tmp/vnts user/vnts/bin/vnts
         fi
         # VNT2 CLI / CLI Mini / CTRL / Web Mini：按开关从同一个 zip 解压并 UPX 压缩
-        if grep -qE 'CONFIG_FIRMWARE_INCLUDE_VNT2(CLI|CLIMINI|CTRL|WEBMINI)_BIN=y' .config; then
+        if grep -qE 'CONFIG_FIRMWARE_INCLUDE_VNT2(CLI|CLIMINI|CTRL|WEB|WEBMINI)_BIN=y' .config; then
           sudo mkdir -p user/vnt2cli/bin /tmp/vnt2bin
           sudo curl -fL -o /tmp/vnt2.zip "https://github.com/vnt-dev/vnt/releases/download/v2.0.13/vnt2-mipsel-unknown-linux-musl-v2.0.13.zip"
-          for name in vnt2_cli vnt2_cli_mini vnt2_ctrl vnt2_web_mini; do
+          for name in vnt2_cli vnt2_cli_mini vnt2_ctrl vnt2_web vnt2_web_mini; do
             case "$name" in
               vnt2_cli) key=CONFIG_FIRMWARE_INCLUDE_VNT2CLI_BIN ;;
               vnt2_cli_mini) key=CONFIG_FIRMWARE_INCLUDE_VNT2CLIMINI_BIN ;;
               vnt2_ctrl) key=CONFIG_FIRMWARE_INCLUDE_VNT2CTRL_BIN ;;
+              vnt2_web) key=CONFIG_FIRMWARE_INCLUDE_VNT2WEB_BIN ;;
               vnt2_web_mini) key=CONFIG_FIRMWARE_INCLUDE_VNT2WEBMINI_BIN ;;
             esac
             if grep -q "$key=y" .config; then
