@@ -37,11 +37,10 @@ jobs:
         cd /opt/rt-n56u/toolchain-mipsel
         sh dl_toolchain.sh
         mkdir -p /opt/images/
-        # MT7915 7.3.0.1 驱动 cmm_wpa.c:4560 用 // 注释掉 if 分支，导致 else 无匹配；
-        # CR660x 首次编译须把该行注释改成 /* ... */，否则内核编译失败
-        sed -i '4560s|^\t*//MTWF_LOG|\t\t\t\t/* MTWF_LOG|; 4560s|handshake!\\n", MsgType));|handshake!\\n", MsgType)); */|' \
+        # 保留 cmm_wpa.c 的 if 分支（把 // 注释掉的行恢复为 MTWF_LOG 调用），避免 else 无匹配
+        sed -i '4560s|^\t*//MTWF_LOG|\t\t\t\tMTWF_LOG|' \
           /opt/rt-n56u/trunk/proprietary/rt_wifi/rtpci/7.3.0.1/mt7915/embedded/security/cmm_wpa.c
-        grep -n 'MIC Different in pairwise msg' /opt/rt-n56u/trunk/proprietary/rt_wifi/rtpci/7.3.0.1/mt7915/embedded/security/cmm_wpa.c | grep -q '/\*' || exit 1
+        grep -n 'MIC Different in pairwise msg' /opt/rt-n56u/trunk/proprietary/rt_wifi/rtpci/7.3.0.1/mt7915/embedded/security/cmm_wpa.c | grep -q '//' && exit 1
 
 
         ##### 修改 CR660x 的存储分区：CONFIG_MTD_STORE_PART_SIZ 4M -> 10M，tmpfs /etc 6M -> 10M，/tmp 24M -> 30M
