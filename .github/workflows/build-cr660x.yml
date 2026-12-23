@@ -46,8 +46,9 @@ jobs:
         # 源码 common.h 未定义 EVM_RESTART_VIRTUALHERE，但 variables.c 引用；沿用 YK-L1 工作流修复
         sed -i 's/EVM_RESTART_ALDRIVER/EVM_RESTART_VIRTUALHERE/g' /opt/rt-n56u/trunk/user/httpd/common.h /opt/rt-n56u/trunk/user/httpd/variables.c
 
-        ##### 修改 CR660x 的存储分区：CONFIG_MTD_STORE_PART_SIZ 4M -> 10M，tmpfs /etc 6M -> 10M，/tmp 24M -> 30M
-        sed -i 's/SIZ=0x0400000/SIZ=0xa00000/g' /opt/rt-n56u/trunk/configs/boards/CR660x/kernel-3.4.x.config
+        ##### 修改 CR660x 分区：固件分区 24M -> 30M（与 CR660x 原始固件 layout 30720k 一致），storage 4M -> 10M，tmpfs /etc 6M -> 10M，/tmp 24M -> 30M
+        sed -i 's/CONFIG_MTD_FIRMWARE_PART_SIZ=0x1800000/CONFIG_MTD_FIRMWARE_PART_SIZ=0x1e00000/g' /opt/rt-n56u/trunk/configs/boards/CR660x/kernel-3.4.x.config
+        sed -i 's/CONFIG_MTD_STORE_PART_SIZ=0x0400000/CONFIG_MTD_STORE_PART_SIZ=0xa00000/g' /opt/rt-n56u/trunk/configs/boards/CR660x/kernel-3.4.x.config
         sed -i 's/size_etc="6M"/size_etc="10M"/g' /opt/rt-n56u/trunk/user/scripts/dev_init.sh
         sed -i 's/size_tmp="24M"/size_tmp="30M"/g' /opt/rt-n56u/trunk/user/scripts/dev_init.sh
         sed -i 's/mtd_part_size=65536/mtd_part_size=10485760/g' /opt/rt-n56u/trunk/user/scripts/mtd_storage.sh
